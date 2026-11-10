@@ -62,8 +62,8 @@ describe('job queue', () => {
     assert.equal(s.status, 'queued');
     assert.equal(s.delayed, true, 'retry is pushed into the future');
 
-    // Make it due again and exhaust the remaining attempts.
-    for (let attempt = 2; attempt <= 3; attempt++) {
+    // Make it due again and exhaust the remaining attempts (max_attempts comes from the schema).
+    for (let attempt = 2; attempt <= first.max_attempts; attempt++) {
       await pool.query('UPDATE jobs SET run_after = now() WHERE id = $1', [first.id]);
       const job = (await claimJob(pool, [type]))!;
       assert.equal(job.attempts, attempt);
