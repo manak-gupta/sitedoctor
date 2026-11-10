@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-900: #064e3b;
+  /* Secondary text that passes WCAG AA on white (4.8:1) and on the dark background. */
+  --color-muted: #71717a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --color-muted: #a1a1aa; }
+}
+
+:root { color-scheme: light dark; }
+html, body, #root { min-height: 100%; }
+body { @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-spin, .animate-pulse { animation: none; }
+}

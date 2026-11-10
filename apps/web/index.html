@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SiteDoctor: Free AI Website Audit (Speed, SEO, Security)</title>
+    <meta name="description" content="An AI agent audits your website for page speed, Core Web Vitals, technical SEO, structured data, HTTPS and analytics, then writes a prioritised plain-English fix list. Free, no sign-up." />
+    <meta name="theme-color" content="#059669" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SiteDoctor: Free AI Website Audit" />
+    <meta property="og:description" content="Speed, SEO, security and analytics checked by an AI agent that runs real tools and explains what to fix first." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Dogfooding: the audit tool's own page carries the structured data it checks for. -->
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"SiteDoctor","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"AI website audit agent: page speed, technical SEO, structured data, HTTPS and analytics.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

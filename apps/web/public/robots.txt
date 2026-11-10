@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+# Individual audit reports are user-generated and kept out of search results
+# (also sent as X-Robots-Tag: noindex by the web server).
+Disallow: /a/
