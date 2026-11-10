@@ -1,0 +1,55 @@
+# Production: docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#   web (Caddy) --/api--> api --> db
+#                         worker --> db, Gemini, audited websites
+# Both api and worker run migrations at startup; an advisory lock makes that safe.
+x-app: &app
+  build: { context: ., target: api }
+  image: sitedoctor-api
+  restart: unless-stopped
+  env_file: .env.production
+  environment:
+    NODE_ENV: production
+    DATABASE_URL: postgres://sitedoctor:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/sitedoctor
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sitedoctor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: sitedoctor
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sitedoctor"]
+      interval: 5s
+      retries: 10
+
+  api:
+    <<: *app
+    command: ["node", "src/all-in-one.ts", "--api-only"]
+
+  worker:
+    <<: *app
+    command: ["node", "src/all-in-one.ts", "--worker-only"]
+    healthcheck: { disable: true }
+
+  web:
+    build: { context: ., target: web }
+    image: sitedoctor-web
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes: [caddy_data:/data, caddy_config:/config]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
