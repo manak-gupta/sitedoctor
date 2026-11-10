@@ -5,12 +5,15 @@ import { type Finding, type Tool } from './types.ts';
 const CDNS: [string, (h: Record<string, string>) => boolean][] = [
   ['Cloudflare', (h) => !!h['cf-ray'] || /cloudflare/i.test(h.server ?? '')],
   ['Amazon CloudFront', (h) => !!h['x-amz-cf-id'] || /cloudfront/i.test(h.via ?? '')],
-  ['Fastly', (h) => /fastly/i.test(h['x-served-by'] ?? '') || !!h['x-fastly-request-id']],
+  // Fastly names its edge nodes "cache-<pop>" in X-Served-By (e.g. "cache-bom4734-BOM").
+  ['Fastly', (h) => /fastly|^cache-[a-z0-9]+-[a-z]{3}/i.test(h['x-served-by'] ?? '') || !!h['x-fastly-request-id']],
   ['Akamai', (h) => !!h['x-akamai-transformed'] || /akamai/i.test(h.server ?? '')],
   ['Vercel', (h) => !!h['x-vercel-id']],
   ['Netlify', (h) => !!h['x-nf-request-id'] || /netlify/i.test(h.server ?? '')],
   ['Bunny CDN', (h) => /bunnycdn/i.test(h.server ?? '')],
   ['Google Cloud CDN', (h) => /google/i.test(h.via ?? '') && !!h.age],
+  // Last resort: a caching layer is clearly present even if we can't name the vendor.
+  ['an edge cache (Varnish/CDN)', (h) => /varnish/i.test(h.via ?? '') || /\b(HIT|MISS)\b/.test(h['x-cache'] ?? '')],
 ];
 
 // A content hash in the file name ("app.3f2a9c1b.js", "index-BwuxnGoD.css") means the file never

@@ -109,6 +109,9 @@ describe('audit tools', () => {
     }
     assert.equal(detectCdn({ 'cf-ray': 'abc' }), 'Cloudflare');
     assert.equal(detectCdn({ 'x-amz-cf-id': 'x' }), 'Amazon CloudFront');
+    assert.equal(detectCdn({ 'x-served-by': 'cache-bom4734-BOM' }), 'Fastly', 'found live on python.org');
+    assert.equal(detectCdn({ via: '1.1 varnish' }), 'an edge cache (Varnish/CDN)');
+    assert.equal(detectCdn({ server: 'nginx' }), null);
   });
 
   test('run_pagespeed: scores, Core Web Vitals and top opportunities become findings', async () => {

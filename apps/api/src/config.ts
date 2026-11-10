@@ -14,7 +14,7 @@ const EnvSchema = z.object({
   LLM_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
   GEMINI_API_KEY: z.string().optional(),
   LLM_MODEL: z.string().default('gemini-3.5-flash'),
-  LLM_THINKING: z.enum(['off', 'low', 'high']).default('low'),
+  LLM_THINKING: z.enum(['default', 'off', 'low', 'high']).default('low'),
   AGENT_MAX_STEPS: z.coerce.number().int().min(3).max(40).default(14),
 
   // Tools
@@ -28,6 +28,7 @@ const EnvSchema = z.object({
   // Abuse guards: audits are public (no login)
   AUDITS_PER_IP_PER_HOUR: z.coerce.number().int().min(1).default(10),
   AUDITS_PER_DAY: z.coerce.number().int().min(1).default(300),
+  IP_HASH_SALT: z.string().default('sitedoctor-dev-salt'), // set a random value in production
 }).superRefine((env, ctx) => {
   if (env.LLM_PROVIDER === 'gemini' && !env.GEMINI_API_KEY) {
     ctx.addIssue({ code: 'custom', path: ['GEMINI_API_KEY'], message: 'Required when LLM_PROVIDER=gemini' });

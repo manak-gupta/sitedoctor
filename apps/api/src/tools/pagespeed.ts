@@ -41,7 +41,10 @@ export const runPagespeed: Tool<{ url?: string; strategy?: 'mobile' | 'desktop' 
     try {
       psi = (await ctx.pagespeed(target, strategy)) as PsiResponse;
     } catch (err) {
-      return { summary: 'PageSpeed Insights unavailable', data: { error: (err as Error).message.slice(0, 200) }, findings: [] };
+      const message = (err as Error).message;
+      // Without a key, requests share Google's anonymous quota, which is usually exhausted.
+      const reason = /429|quota/i.test(message) ? 'daily quota exhausted: set PAGESPEED_API_KEY' : message.slice(0, 120);
+      return { summary: `PageSpeed Insights unavailable (${reason})`, data: { error: message.slice(0, 300) }, findings: [] };
     }
 
     const lh = psi.lighthouseResult ?? {};
