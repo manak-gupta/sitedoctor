@@ -99,13 +99,16 @@ describe('audits API', () => {
   test('per-IP hourly limit returns 429; other IPs are unaffected', async () => {
     const strict = await buildApp(testConfig({ AUDITS_PER_IP_PER_HOUR: 2 }), { db: pool });
     const post = (ip: string) => strict.inject({ method: 'POST', url: '/audits', payload: { url: uniqueUrl() }, headers: { 'x-forwarded-for': ip } });
-    const ip = `198.51.100.${Math.floor(Math.random() * 250)}`;
+    // IPs unique to this run: the test database keeps audits between runs, so a fixed or
+    // small-range IP would already be rate-limited on a re-run within the hour (a flaky test).
+    const uniqueIp = () => `2001:db8::${crypto.randomUUID().slice(0, 4)}:${crypto.randomUUID().slice(0, 4)}`;
+    const ip = uniqueIp();
     assert.equal((await post(ip)).statusCode, 202);
     assert.equal((await post(ip)).statusCode, 202);
     const limited = await post(ip);
     assert.equal(limited.statusCode, 429);
     assert.equal(limited.json().error, 'rate_limited');
-    assert.equal((await post('192.0.2.77')).statusCode, 202);
+    assert.equal((await post(uniqueIp())).statusCode, 202);
     await strict.close();
   });
 
