@@ -1,0 +1,24 @@
+{
+  "name": "sitedoctor",
+  "private": true,
+  "description": "AI website audit agent: decides which checks to run, calls real tools, and writes a prioritized fix report.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "migrate": "npm run migrate -w @sitedoctor/api",
+    "dev:api": "npm run dev -w @sitedoctor/api",
+    "dev:worker": "npm run worker -w @sitedoctor/api",
+    "dev:web": "npm run dev -w @sitedoctor/web",
+    "demo": "npm run demo -w @sitedoctor/api",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "e2e": "npm run e2e -w @sitedoctor/web",
+    "build": "npm run build -w @sitedoctor/web"
+  }
+}
