@@ -1,0 +1,41 @@
+# Single-container deploy (Render free tier, see render.yaml and docs/DEPLOY-FREE.md).
+# Same job as deploy/Caddyfile, but the API runs in this container on localhost:4001,
+# and the platform terminates HTTPS, so Caddy only speaks plain HTTP on $PORT.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$CADDY_PORT:10000} {
+	# API (not compressed: compression buffers the SSE timeline into one burst).
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:4001 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@notAssets not path /assets/*
+		header @notAssets Cache-Control "no-cache"
+		# Audit reports are user-generated: keep them out of search results.
+		@reports path /a/*
+		header @reports X-Robots-Tag "noindex, nofollow"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# (The inline JSON-LD block is data, not script, so script-src 'self' doesn't block it.)
+		Content-Security-Policy "default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+}
