@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/manak-gupta/sitedoctor/actions/workflows/ci.yml/badge.svg)](https://github.com/manak-gupta/sitedoctor/actions/workflows/ci.yml)
 
+**Live demo: [sitedoctor.onrender.com](https://sitedoctor.onrender.com)**. It runs on free hosting, so the first load can take about 40 seconds while the server wakes up.
+
 **An AI agent that audits a website.** It decides which checks to run, calls real tools (PageSpeed
 Insights, TLS, robots.txt, structured data, caching headers, Tag Manager…), investigates important
 inner pages, and writes a prioritised, plain-English fix list. Every claim in the report is backed
