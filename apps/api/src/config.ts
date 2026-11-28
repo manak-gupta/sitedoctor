@@ -13,8 +13,10 @@ const EnvSchema = z.object({
   // AI agent
   LLM_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
   GEMINI_API_KEY: z.string().optional(),
-  LLM_MODEL: z.string().default('gemini-3.5-flash'),
-  LLM_THINKING: z.enum(['default', 'off', 'low', 'high']).default('low'),
+  // The combination every real audit has run on. On the free tier, gemini-3.5-flash with
+  // thinking "low" timed out on every call from the live demo (2 min each, no reply).
+  LLM_MODEL: z.string().default('gemini-3.5-flash-lite'),
+  LLM_THINKING: z.enum(['default', 'off', 'low', 'high']).default('default'),
   AGENT_MAX_STEPS: z.coerce.number().int().min(3).max(40).default(14),
 
   // Tools
